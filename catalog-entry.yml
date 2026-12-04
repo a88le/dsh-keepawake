@@ -1,0 +1,9 @@
+# awesome-dsh-plugin 条目：复制为 data/plugins/a88le__dsh-keepawake.yml 后再提交 PR。
+# 文件名里的 a88le__dsh-keepawake 必须与下面 url 推导出的 slug 完全一致。
+url: https://github.com/a88le/dsh-keepawake
+name: a88le/dsh-keepawake
+category: usage
+description:
+  en: 'Picks whether Windows may sleep after the lock screen, holds a real power request, and reports whether it actually took effect.'
+  zh: '选择锁屏后 Windows 是否允许睡眠，真实申请电源请求，并在面板上显示请求是否真的生效。'
+icon: https://raw.githubusercontent.com/a88le/dsh-keepawake/main/icon-180.png

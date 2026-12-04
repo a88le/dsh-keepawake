@@ -1,0 +1,65 @@
+{
+  "name": "dsh-keepawake",
+  "version": "0.1.0",
+  "description": "Keep DeepSeek Harness running after the lock screen: choose whether the system may sleep, hold a real Windows power request, and see whether it actually took effect.",
+  "author": "啊乐 <ale8788@qq.com>",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/a88le/dsh-keepawake.git"
+  },
+  "homepage": "https://github.com/a88le/dsh-keepawake#readme",
+  "bugs": {
+    "url": "https://github.com/a88le/dsh-keepawake/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "keep-awake",
+    "power-management",
+    "windows",
+    "sleep"
+  ],
+  "engines": {
+    "dsh": ">=0.2.0 <0.3.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh": ">=0.2.0 <0.3.0"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "^3.19.0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "helper.ps1",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "icon-180.png",
+    "screenshots.json",
+    "docs",
+    "test",
+    "README.md",
+    "README.zh.md",
+    "LICENSE",
+    "SUBMIT.md",
+    "catalog-entry.yml"
+  ],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-sidebar"]
+    }
+  }
+}

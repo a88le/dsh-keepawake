@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "锁屏后的运行方式",
+    "description": "选择关闭、熄屏后保持唤醒或保持屏幕常亮，真实申请 Windows 电源请求，并在面板上显示请求是否真的生效。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Running mode after lock screen",
+    "description": "Choose off, stay awake with the screen off, or keep the screen on; holds a real Windows power request and shows whether it actually took effect.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,5 @@
+# 锁屏后的运行方式：一个 Host 行 + 一个浏览器模块。
+# 电源请求由随包的 helper.ps1 常驻持有，DSH 退出即释放。
+- insert:
+    - id: dsh-keepawake
+      name: dsh-keepawake

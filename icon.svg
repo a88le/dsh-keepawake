@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="A display with a sun inside: keeps the machine awake">
+  <rect x="4.8" y="8.6" width="26.4" height="18.8" rx="3.6" fill="none" stroke="#1f6fb2" stroke-width="2.4"/>
+  <circle cx="18" cy="18" r="2.9" fill="#e8a328"/>
+  <g stroke="#e8a328" stroke-width="1.6" stroke-linecap="round">
+    <path d="M18 13.5v1.4M18 21.1v1.4M13.5 18h1.4M21.1 18h1.4M14.82 14.82l0.99 0.99M21.19 21.19l0.99 0.99M21.18 14.82l-0.99 0.99M14.81 21.19l-0.99 0.99"/>
+  </g>
+</svg>
