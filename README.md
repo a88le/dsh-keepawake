@@ -24,6 +24,13 @@ Or directly from the repository:
 dsh plugin add github:a88le/dsh-keepawake
 ```
 
+## DSH version compatibility
+
+- 0.2.x: remains supported.
+- 0.4.0-rc.1 and later 0.4.x: newly supported. Automatic mode now follows the current `jobs.list(caller)` contract and collects jobs across every live Agent, so background jobs owned by a live Agent are not missed.
+
+`engines.dsh` is declared as `>=0.2.0 <0.3.0 || >=0.4.0-rc.1 <0.5.0`.
+
 ## Usage
 
 1. Enable the plugin on its plugin page.
@@ -55,6 +62,22 @@ In `cordis.patch.yml`, or through the plugin's own settings page:
 `SetThreadExecutionState` is per-thread: the request dies with the calling thread, and the Host runs in Node with no direct Win32 entry point (Desktop runs it with `ELECTRON_RUN_AS_NODE`, so Electron's `powerSaveBlocker` is unavailable). The plugin therefore ships a small `helper.ps1`: the Host starts it, it holds the power request, and every two seconds it checks that the Host is still there. When DSH exits, crashes, disables the plugin, or hot-reloads it, the helper exits and the operating system reclaims the request — nothing is left behind.
 
 "Power request is in effect" reflects the real return value of `SetThreadExecutionState`. A zero return shows the failure reason instead of being reported as success.
+
+## Checks
+
+```bash
+npm test
+```
+
+Or run the files individually:
+
+```bash
+node --test test/rc-compat.test.mjs
+node test/auto-mode.test.mjs
+node test/failure-paths.test.mjs
+```
+
+The `rc-compat` tests cover DSH 0.4's caller-scoped job listing, cross-Agent de-duplication, and automatic-mode busy detection. The other files cover mode derivation, the idle grace period, upcoming schedule handling, and failure paths.
 
 ## Known limitations
 

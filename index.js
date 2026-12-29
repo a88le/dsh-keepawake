@@ -725,6 +725,60 @@ function resolveNamespace(ctx) {
 }
 
 /**
+ * Read the current background activity from DSH's services.
+ *
+ * `log` is optional so this can be exercised without a Host context.
+ */
+export async function probeTaskState(ctx, log = () => {}) {
+  let runningAgents = 0
+  let runningJobs = 0
+  let nextScheduleAtMs = null
+  const liveAgentIds = []
+  try {
+    const agents = ctx.get('agents')
+    for (const agent of agents?.list?.() ?? []) {
+      if (agent?.status === 'running') runningAgents += 1
+      if (typeof agent?.id === 'string' && agent.id !== '') liveAgentIds.push(agent.id)
+    }
+  } catch (error) {
+    log('warn', `could not read agent state: ${message(error)}`)
+  }
+  try {
+    const jobs = ctx.get('jobs')
+    if (typeof jobs?.list === 'function') {
+      const activeJobs = new Set()
+      const collect = (views) => {
+        for (const job of views ?? []) {
+          if (job?.status !== 'running' && job?.status !== 'stopping') continue
+          activeJobs.add(job?.id ?? Symbol('job'))
+        }
+      }
+      // DSH 0.4's list(caller) returns unowned jobs plus only that caller's
+      // owned jobs. An idle agent can still own running background jobs, so
+      // inspect every live agent's bucket and de-duplicate shared unowned jobs.
+      collect(jobs.list())
+      for (const agentId of liveAgentIds) collect(jobs.list(agentId))
+      runningJobs = activeJobs.size
+    }
+  } catch (error) {
+    log('warn', `could not read job state: ${message(error)}`)
+  }
+  try {
+    const schedule = ctx.get('schedule')
+    const catalog = (await schedule?.catalog?.()) ?? []
+    for (const task of catalog) {
+      if (task?.status !== 'active') continue
+      const at = Date.parse(task.scheduledAt ?? '')
+      if (Number.isNaN(at)) continue
+      if (nextScheduleAtMs === null || at < nextScheduleAtMs) nextScheduleAtMs = at
+    }
+  } catch (error) {
+    log('warn', `could not read scheduled tasks: ${message(error)}`)
+  }
+  return { runningAgents, runningJobs, nextScheduleAtMs }
+}
+
+/**
  * Host plugin entry point.
  *
  * The helper process, the heartbeat and the routes are all registered inside
@@ -746,40 +800,7 @@ export function apply(ctx, config) {
 
   const service = new KeepAwakeService({
     log,
-    probeBusy: async () => {
-      let runningAgents = 0
-      let runningJobs = 0
-      let nextScheduleAtMs = null
-      try {
-        const agents = ctx.get('agents')
-        for (const agent of agents?.list?.() ?? []) {
-          if (agent?.status === 'running') runningAgents += 1
-        }
-      } catch (error) {
-        log('warn', `could not read agent state: ${message(error)}`)
-      }
-      try {
-        const jobs = ctx.get('jobs')
-        for (const job of jobs?.list?.() ?? []) {
-          if (job?.status === 'running' || job?.status === 'stopping') runningJobs += 1
-        }
-      } catch {
-        // jobs is absent from some profiles
-      }
-      try {
-        const schedule = ctx.get('schedule')
-        const catalog = (await schedule?.catalog?.()) ?? []
-        for (const task of catalog) {
-          if (task?.status !== 'active') continue
-          const at = Date.parse(task.scheduledAt ?? '')
-          if (Number.isNaN(at)) continue
-          if (nextScheduleAtMs === null || at < nextScheduleAtMs) nextScheduleAtMs = at
-        }
-      } catch (error) {
-        log('warn', `could not read scheduled tasks: ${message(error)}`)
-      }
-      return { runningAgents, runningJobs, nextScheduleAtMs }
-    },
+    probeBusy: () => probeTaskState(ctx, log),
   })
 
   service.config = readConfig(config)
