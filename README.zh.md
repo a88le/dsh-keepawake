@@ -24,6 +24,13 @@ dsh plugin add dsh-keepawake
 dsh plugin add github:a88le/dsh-keepawake
 ```
 
+## DSH 版本兼容
+
+- 0.2.x：保持原有支持。
+- 0.4.0-rc.1 及之后的 0.4.x：新增兼容；自动模式会按当前 `jobs.list(caller)` 规则汇总每个在线 Agent 的后台任务，避免漏掉在线 Agent 名下的运行中任务。
+
+`engines.dsh` 声明为 `>=0.2.0 <0.3.0 || >=0.4.0-rc.1 <0.5.0`。
+
 ## 用法
 
 1. 在插件页启用本插件。
@@ -74,10 +81,18 @@ dsh plugin add github:a88le/dsh-keepawake
 ## 自检
 
 ```bash
-node test/auto-mode.test.mjs
+npm test
 ```
 
-覆盖自动模式的档位推导、宽限期、定时任务「即将到期」判定与睡眠探测，不启动任何子进程。
+也可以分别运行：
+
+```bash
+node --test test/rc-compat.test.mjs
+node test/auto-mode.test.mjs
+node test/failure-paths.test.mjs
+```
+
+新增的 `rc-compat` 测试覆盖 DSH 0.4 的后台任务归属规则、跨 Agent 去重以及自动模式忙碌判定；其余测试覆盖档位推导、宽限期、定时任务「即将到期」判定和失败路径。
 
 ## 许可
 
